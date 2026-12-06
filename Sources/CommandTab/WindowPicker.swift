@@ -206,12 +206,12 @@ final class WindowPicker {
 }
 
 private enum PickerLayout {
-    static let iconSize: CGFloat = 86
-    static let tileSize: CGFloat = 98
+    static let iconSize: CGFloat = 108
+    static let tileSize: CGFloat = 124
     static let spacing: CGFloat = 6
     static let padding: CGFloat = 18
     static let arrowWidth: CGFloat = 22
-    static let height: CGFloat = 151
+    static let height: CGFloat = 178
     static let minimumWidth: CGFloat = 280
 
     static func visibleLimit(for screenWidth: CGFloat) -> Int {

@@ -10,7 +10,7 @@ final class TerminalTabs: @unchecked Sendable {
         let frame: CGRect?
     }
 
-    private weak var owner: NSRunningApplication?
+    private var owner: NSRunningApplication?
     private var remembered: [Group] = []
 
     func isTerminal(_ app: NSRunningApplication) -> Bool {
@@ -32,7 +32,7 @@ final class TerminalTabs: @unchecked Sendable {
                         || (bounds[index] != nil && bounds[index] == old.frame && old.titles.contains(window.title)))
                 }
         } + live
-        guard windows.count > 1, !remembered.isEmpty else { return windows }
+        guard windows.count > 1 else { return windows }
 
         let keys = remembered.indices.filter { index in
             !remembered[..<index].contains { CFEqual($0.tabGroup, remembered[index].tabGroup) }
@@ -67,6 +67,7 @@ final class TerminalTabs: @unchecked Sendable {
             }
         }
 
+        mergeSharedMinimizeButtons(windows, membership: &membership)
         var representatives: [Int: Int] = [:]
         var result: [PickerWindow] = []
         for (position, window) in windows.enumerated() {
@@ -75,8 +76,8 @@ final class TerminalTabs: @unchecked Sendable {
                 continue
             }
             if let index = representatives[key] {
-                let selected = remembered[key].window
-                if window.focused || (!result[index].focused && CFEqual(window.element, selected)) {
+                let selected = remembered.indices.contains(key) ? remembered[key].window : nil
+                if window.focused || (!result[index].focused && selected.map { CFEqual(window.element, $0) } == true) {
                     result[index] = window
                 }
             } else {
@@ -85,6 +86,27 @@ final class TerminalTabs: @unchecked Sendable {
             }
         }
         return result
+    }
+
+    private func mergeSharedMinimizeButtons(_ windows: [PickerWindow], membership: inout [Int?]) {
+        // A shared accessibility control identifies the same window chrome even if its tab bar is hidden.
+        let controls: [(index: Int, button: AXUIElement)] = windows.indices.compactMap { index in
+            guard windows[index].minimized,
+                  let button: AXUIElement = attribute(kAXMinimizeButtonAttribute, windows[index].element)
+            else { return nil }
+            return (index, button)
+        }
+        var remaining = controls
+        while let first = remaining.first {
+            let siblings = remaining.filter { CFEqual($0.button, first.button) }.map(\.index)
+            remaining.removeAll { CFEqual($0.button, first.button) }
+            guard siblings.count > 1 else { continue }
+            let existing = Set(siblings.compactMap { membership[$0] })
+            guard existing.count <= 1 else { continue }
+            for index in siblings {
+                membership[index] = existing.first ?? (remembered.count + first.index)
+            }
+        }
     }
 
     private func observe(_ window: PickerWindow) -> Group? {

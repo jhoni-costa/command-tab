@@ -55,7 +55,9 @@ final class WindowPicker {
         model.windows = []
         model.selected = 0
         anchorFrame = (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame
-        model.visibleLimit = PickerLayout.visibleLimit(for: anchorFrame?.width ?? 800)
+        let storedSize = UserDefaults.standard.object(forKey: PickerIconSize.key) as? Double ?? PickerIconSize.defaultValue
+        model.iconSize = CGFloat(min(max(storedSize, PickerIconSize.range.lowerBound), PickerIconSize.range.upperBound))
+        model.visibleLimit = PickerLayout.visibleLimit(for: anchorFrame?.width ?? 800, tileSize: model.tileSize)
         model.showsCloseButton = initialStep == 0
         onDiagnostic?("Seletor · Buscando janelas.")
         showPanel()
@@ -206,15 +208,12 @@ final class WindowPicker {
 }
 
 private enum PickerLayout {
-    static let iconSize: CGFloat = 108
-    static let tileSize: CGFloat = 124
     static let spacing: CGFloat = 6
     static let padding: CGFloat = 18
     static let arrowWidth: CGFloat = 22
-    static let height: CGFloat = 178
     static let minimumWidth: CGFloat = 280
 
-    static func visibleLimit(for screenWidth: CGFloat) -> Int {
+    static func visibleLimit(for screenWidth: CGFloat, tileSize: CGFloat) -> Int {
         let reservedWidth = 2 * (padding + arrowWidth) + 32
         let slots = (screenWidth - reservedWidth + spacing) / (tileSize + spacing)
         return max(1, min(9, Int(slots)))
@@ -229,15 +228,18 @@ private final class PickerModel: ObservableObject {
     @Published var visibleLimit = 5
     @Published var showsCloseButton = false
 
+    var iconSize = CGFloat(PickerIconSize.defaultValue)
+    var tileSize: CGFloat { iconSize + 16 }
+
     var hasOverflow: Bool { windows.count > visibleLimit }
 
     var panelSize: NSSize {
         let count = min(windows.count, visibleLimit)
-        let iconRow = CGFloat(count) * PickerLayout.tileSize
+        let iconRow = CGFloat(count) * tileSize
             + CGFloat(max(0, count - 1)) * PickerLayout.spacing
         let arrows = hasOverflow ? 2 * (PickerLayout.arrowWidth + PickerLayout.spacing) : 0
         let width = max(PickerLayout.minimumWidth, iconRow + arrows + 2 * PickerLayout.padding)
-        return NSSize(width: width, height: PickerLayout.height)
+        return NSSize(width: width, height: iconSize + 70)
     }
 }
 
@@ -336,8 +338,8 @@ private struct PickerView: View {
                     Image(systemName: "macwindow").font(.system(size: 43, weight: .light))
                 }
             }
-            .frame(width: PickerLayout.iconSize, height: PickerLayout.iconSize)
-            .frame(width: PickerLayout.tileSize, height: PickerLayout.tileSize)
+            .frame(width: model.iconSize, height: model.iconSize)
+            .frame(width: model.tileSize, height: model.tileSize)
             .contentShape(Rectangle())
             .background(selected ? Color.primary.opacity(0.10) : .clear,
                         in: RoundedRectangle(cornerRadius: 17))

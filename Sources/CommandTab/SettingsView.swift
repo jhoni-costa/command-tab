@@ -34,6 +34,12 @@ enum SwitchingShortcut: String, CaseIterable, Identifiable {
     }
 }
 
+enum PickerIconSize {
+    static let key = "pickerIconSize"
+    static let range = 64.0...128.0
+    static let defaultValue = 108.0
+}
+
 @MainActor
 final class SettingsState: ObservableObject {
     @Published var accessibility = false
@@ -45,6 +51,7 @@ final class SettingsState: ObservableObject {
 }
 
 struct SettingsView: View {
+    @AppStorage(PickerIconSize.key) private var iconSize = PickerIconSize.defaultValue
     @ObservedObject var state: SettingsState
     let openAccessibility: () -> Void
     let requestAccessibility: () -> Void
@@ -90,6 +97,18 @@ struct SettingsView: View {
                 Text("No seletor de janelas, mantenha ⌘ ou ⌥ pressionado e use Tab para navegar. Solte a tecla para confirmar ou pressione Esc para cancelar.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Aparência") {
+                LabeledContent("Tamanho dos ícones") {
+                    HStack {
+                        Slider(value: $iconSize, in: PickerIconSize.range, step: 4) {
+                            Text("Tamanho dos ícones")
+                        }
+                        .frame(width: 160)
+                        Text("\(Int(iconSize)) pt").monospacedDigit()
+                    }
+                }
             }
 
             Section("Diagnóstico") {

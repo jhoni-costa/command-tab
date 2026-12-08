@@ -1,30 +1,41 @@
 # Command Tab
 
-Seletor de janelas para macOS. Mostra uma faixa horizontal com um item por janela, inclusive quando há várias do mesmo aplicativo ou quando a janela está minimizada. Cada item usa o ícone do aplicativo. O título aparece abaixo da janela selecionada, acompanhado de uma indicação se ela estiver minimizada.
+<img src="Resources/AppIcon.png" alt="Ícone do Command Tab" width="112" align="right">
 
-## Compilar e abrir
+**Alterne entre janelas no macOS com ⌘Tab ou ⌥Tab.** O Command Tab mostra uma faixa horizontal com as janelas de cada aplicativo e restaura a janela escolhida se ela estiver minimizada.
 
-Requisitos de execução: macOS 13 ou posterior. Para compilar, instale o Xcode ou as Command Line Tools com Swift 5.10 ou posterior.
+O app fica na barra de menus. Você pode ajustar o tamanho dos ícones de **64 a 128 pontos** em **Ajustes → Aparência**.
 
-```sh
+## Instalação local
+
+Você precisa do **macOS 13 ou posterior** e do **Swift 5.10 ou posterior**, disponível no Xcode ou nas Command Line Tools.
+
+~~~sh
 ./scripts/build-app.sh
 open 'dist/Command Tab.app'
-```
+~~~
 
-Encerre a versão anterior pelo ícone de janela na barra de menus antes de abrir a nova. Se o status estiver pendente, conceda **Acessibilidade** em **Privacidade e Segurança**. No macOS 27.0 a 27.2, a seção é chamada **Controle do Dispositivo e Acesso a Dados**.
+Na primeira abertura, conceda **Acessibilidade** nos Ajustes do Sistema. No macOS 27.0 a 27.2, procure **Controle do Dispositivo e Acesso a Dados** em **Privacidade e Segurança**. A janela de ajustes do Command Tab mostra o estado da permissão e do monitor de teclado.
 
-## Usar o seletor
+## Como usar
 
-1. Abra duas janelas do Safari com **⌘N**, minimize uma com **⌘M** e passe para outro aplicativo.
-2. Segure **⌘** e pressione **Tab** para abrir o painel **Alternar janela**. Continue tocando **Tab** para avançar ou use **⇧Tab** para voltar. As setas **←** e **→** também navegam pela faixa. Solte **⌘** para confirmar a janela selecionada. Você também pode clicar na janela ou pressionar **Esc** para cancelar.
-3. Se o macOS mantiver o atalho **⌘Tab** no seletor nativo, escolha **⌥Tab · Seletor de janelas** em **Ajustes → Restauração**. O item **Mostrar seletor de janelas…** da barra de menus também abre o painel para seleção com o mouse.
+| Ação | Atalho |
+| --- | --- |
+| Abrir o seletor e avançar | Segure **⌘** e pressione **Tab** |
+| Voltar uma posição | **⇧Tab** com o seletor aberto |
+| Navegar pela faixa | **←** ou **→** |
+| Escolher a janela | Solte **⌘** ou clique no item |
+| Cancelar | **Esc** |
 
-Os modos de restauração anteriores continuam disponíveis em Ajustes. Na primeira abertura da **0.3.0**, o seletor de janelas é o padrão. Se você já tinha escolhido um dos modos alternativos, a preferência é preservada.
+Se **⌘Tab** continuar abrindo o seletor do macOS, escolha **⌥Tab · Seletor de janelas** em **Ajustes → Restauração**. Nesse modo, use **⌥** no lugar de **⌘**. Você também pode abrir o painel pelo item **Mostrar seletor de janelas…** na barra de menus.
 
-## Permissão pendente com a chave ativada
+## Solução de problemas
 
-A assinatura local do pacote pode mudar após uma recompilação. Encerre o app, remova somente a entrada do Command Tab com **−** no painel de Acessibilidade e adicione novamente o pacote atual com **+**. Reabra o app e confira o status. Se tiver uma identidade de assinatura válida instalada, use a mesma nas próximas compilações definindo `COMMAND_TAB_SIGN_IDENTITY` ao executar o script.
+- **Permissão pendente após recompilar.** Encerre o app, remova a entrada antiga nos ajustes de Acessibilidade e adicione o pacote atual em `dist/Command Tab.app`. Se você tiver uma identidade de assinatura instalada, configure `COMMAND_TAB_SIGN_IDENTITY` antes de compilar.
+- **Janela ausente ou abas separadas.** A lista depende dos elementos que o macOS e cada aplicativo expõem por Acessibilidade. A visibilidade pode variar entre Spaces. No Terminal da Apple, o seletor agrupa abas quando consegue associá-las à mesma janela.
 
-Os títulos são usados apenas para montar a lista em memória. O app usa Acessibilidade e não captura a tela nem envia dados pela rede.
+O app usa os títulos das janelas em memória para montar o seletor. Ele não grava a tela nem envia dados pela rede.
 
-Veja as [regras e a arquitetura](docs/IMPLEMENTACAO.md).
+## Desenvolvimento
+
+O projeto usa SwiftUI e AppKit, com compilação pelo Swift Package Manager. Consulte o [guia do repositório](AGENTS.md) e a [documentação de implementação](docs/IMPLEMENTACAO.md).

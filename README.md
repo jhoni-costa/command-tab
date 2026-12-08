@@ -39,3 +39,7 @@ O app usa os títulos das janelas em memória para montar o seletor. Ele não gr
 ## Desenvolvimento
 
 O projeto usa SwiftUI e AppKit, com compilação pelo Swift Package Manager. Consulte o [guia do repositório](AGENTS.md) e a [documentação de implementação](docs/IMPLEMENTACAO.md).
+
+## Licença
+
+O Command Tab é distribuído sob a [licença MIT](LICENSE).
